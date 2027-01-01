@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solvex AI — Enterprise AI Debugger & Optimizer</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --border: #dbeafe;
+      --border-subtle: #e2e8f0;
+      --primary: #1d4ed8;       /* Deep Royal Blue */
+      --primary-light: #2563eb; /* Vibrant Tech Blue */
+      --accent: #0284c7;        /* Crisp Sapphire */
+      --pass: #16a34a;          /* Clean Emerald */
+      --fail: #dc2626;          /* Clear Alert Red */
+      --text: #0f172a;          /* Deep Navy-Slate */
+      --muted: #475569;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 12% 0%, rgba(37, 99, 235, 0.10), transparent 38%),
+        radial-gradient(circle at 88% 5%, rgba(2, 132, 199, 0.09), transparent 38%),
+        linear-gradient(180deg, #eff6ff 0%, #f8fafc 45%, #ffffff 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 64px;
+    }
+
+    /* Top Navigation Bar */
+    .navbar {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .nav-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 900;
+      font-size: 22px;
+      letter-spacing: -0.03em;
+      background: linear-gradient(90deg, #0f172a 0%, #1d4ed8 65%, #0284c7 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      cursor: pointer;
+    }
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 55%, #0ea5e9 100%);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 6px 18px rgba(29, 78, 216, 0.38), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .brand:hover .brand-icon {
+      transform: scale(1.06) rotate(-2deg);
+      box-shadow: 0 10px 24px rgba(14, 165, 233, 0.45);
+    }
+    .status-pill {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary);
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      padding: 6px 13px;
+      border-radius: 999px;
+    }
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2);
+    }
+
+    .container { max-width: 960px; margin: 0 auto; padding: 36px 20px 0; }
+
+    /* Hero Header */
+    .hero { text-align: center; margin-bottom: 34px; }
+    .pill-badge {
+      display: inline-block;
+      padding: 6px 15px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: var(--primary);
+      margin-bottom: 14px;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(32px, 5vw, 48px);
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      background: linear-gradient(90deg, #0f172a 0%, #1d4ed8 55%, #0284c7 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .subtitle {
+      color: var(--muted);
+      font-size: 16px;
+      max-width: 640px;
+      margin: 12px auto 28px;
+      line-height: 1.6;
+    }
+
+    /* 3-Step Visual Strip */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+    .step-box {
+      background: var(--card);
+      border: 1px solid var(--border-subtle);
+      border-top: 3px solid var(--primary-light);
+      border-radius: 14px;
+      padding: 18px;
+      text-align: left;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .step-box:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 26px rgba(29, 78, 216, 0.09);
+    }
+    .step-num { color: var(--accent); font-weight: 800; font-size: 11px; letter-spacing: 0.08em; }
+    .step-title { font-weight: 700; margin: 5px 0; font-size: 15px; color: var(--text); }
+    .step-desc { color: var(--muted); font-size: 13px; margin: 0; line-height: 1.45; }
+
+    /* Main White Cards */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: 28px;
+      margin-top: 22px;
+      box-shadow: 0 12px 34px rgba(15, 23, 42, 0.06);
+    }
+
+    label { display: block; margin-top: 18px; font-weight: 700; font-size: 14px; color: #1e293b; }
+    textarea, input, select {
+      width: 100%;
+      padding: 12px 14px;
+      margin-top: 6px;
+      border-radius: 10px;
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    }
+    textarea:focus, input:focus, select:focus {
+      background: #ffffff;
+      border-color: var(--primary-light);
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+    }
+    textarea { height: 96px; resize: vertical; }
+
+    /* Preset Buttons */
+    .presets { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .preset-btn {
+      background: #eff6ff;
+      color: var(--primary);
+      border: 1px solid #bfdbfe;
+      padding: 6px 13px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      margin: 0;
+      transition: all 0.2s;
+    }
+    .preset-btn:hover {
+      background: var(--primary-light);
+      color: #ffffff;
+      border-color: var(--primary-light);
+      transform: translateY(-1px);
+    }
+
+    .row { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 10px; }
+    .row > * { flex: 1; min-width: 220px; }
+
+    .external-box {
+      background: #f0f9ff;
+      padding: 18px;
+      border-radius: 12px;
+      border: 1.5px dashed #7dd3fc;
+      margin-top: 14px;
+      display: none;
+    }
+
+    .checkbox-row { display: flex; align-items: center; gap: 10px; margin-top: 18px; }
+    .checkbox-row input { width: 18px; height: 18px; margin: 0; accent-color: var(--primary-light); }
+
+    /* Primary Action Button */
+    .btn-primary {
+      width: 100%;
+      padding: 15px 22px;
+      margin-top: 22px;
+      border-radius: 12px;
+      border: none;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      color: #ffffff;
+      background: linear-gradient(90deg, #1d4ed8, #2563eb, #0284c7);
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.2s;
+      box-shadow: 0 8px 24px rgba(29, 78, 216, 0.30);
+    }
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 30px rgba(29, 78, 216, 0.42);
+    }
+    .btn-primary:disabled {
+      background: #cbd5e1;
+      color: #64748b;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .btn-secondary {
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: 1.5px solid #bfdbfe;
+      background: #eff6ff;
+      color: var(--primary);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-secondary:hover { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+
+    /* Dynamic AI Thinking / Researching Loader */
+    .loader-panel {
+      display: none;
+      margin-top: 20px;
+      padding: 20px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #eff6ff 0%, #f8fafc 100%);
+      border: 1.5px solid #bfdbfe;
+      box-shadow: 0 8px 24px rgba(37, 99, 235, 0.08);
+    }
+    .loader-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .loader-heading {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 800;
+      font-size: 15px;
+      color: #1e3a8a;
+    }
+    .spinner {
+      width: 22px;
+      height: 22px;
+      border: 3px solid rgba(37, 99, 235, 0.2);
+      border-top-color: var(--primary-light);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      flex-shrink: 0;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .typing-dots {
+      display: inline-flex;
+      gap: 4px;
+      margin-left: 4px;
+      vertical-align: middle;
+    }
+    .typing-dots span {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--primary-light);
+      animation: bounce 1.2s infinite ease-in-out;
+    }
+    .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes bounce {
+      0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+      40% { transform: scale(1.1); opacity: 1; }
+    }
+
+    .loader-timer {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary);
+      background: #ffffff;
+      border: 1px solid #bfdbfe;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      background: #dbeafe;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 8%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #1d4ed8, #38bdf8);
+      transition: width 0.6s ease;
+    }
+
+    .stage-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px;
+    }
+    .stage-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.7);
+      border: 1px solid #e2e8f0;
+      padding: 9px 12px;
+      border-radius: 10px;
+      transition: all 0.25s;
+    }
+    .stage-item.active {
+      color: var(--primary);
+      background: #ffffff;
+      border-color: var(--primary-light);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.10);
+    }
+    .stage-item.done {
+      color: var(--pass);
+      background: #f0fdf4;
+      border-color: #bbf7d0;
+    }
+    .stage-icon {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      font-weight: 900;
+      background: #e2e8f0;
+      color: #64748b;
+      flex-shrink: 0;
+    }
+    .stage-item.active .stage-icon { background: #dbeafe; color: var(--primary); }
+    .stage-item.done .stage-icon { background: var(--pass); color: #ffffff; }
+
+    /* Completion Banner */
+    .completion-banner {
+      background: linear-gradient(135deg, #eff6ff 0%, #ffffff 60%, #f0fdf4 100%);
+      border: 2px solid #93c5fd;
+      border-radius: 18px;
+      padding: 26px;
+      margin-top: 24px;
+      text-align: center;
+      box-shadow: 0 12px 30px rgba(29, 78, 216, 0.10);
+    }
+    .check-circle {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #16a34a, #22c55e);
+      color: #ffffff;
+      font-size: 26px;
+      font-weight: 900;
+      display: inline-grid;
+      place-items: center;
+      margin-bottom: 10px;
+      box-shadow: 0 6px 18px rgba(22, 163, 74, 0.28);
+    }
+    .completion-title { margin: 4px 0; font-size: 24px; font-weight: 900; color: var(--text); }
+    .completion-sub { margin: 6px auto 18px; color: var(--muted); font-size: 15px; max-width: 560px; }
+    .action-bar { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+    .btn-action-main {
+      padding: 12px 22px;
+      border-radius: 10px;
+      border: none;
+      background: linear-gradient(90deg, #1d4ed8, #2563eb);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(29, 78, 216, 0.25);
+      transition: transform 0.15s;
+    }
+    .btn-action-main:hover { transform: translateY(-1px); }
+
+    /* Bottom "Debug Another" + Share Card */
+    .next-card {
+      background: linear-gradient(180deg, #ffffff 0%, #eff6ff 100%);
+      border: 1.5px solid #bfdbfe;
+      border-radius: 18px;
+      padding: 28px;
+      margin-top: 22px;
+      text-align: center;
+    }
+    .next-title { margin: 0 0 6px; font-size: 20px; font-weight: 800; color: var(--text); }
+    .next-sub { margin: 0 0 18px; color: var(--muted); font-size: 14px; }
+    .btn-new-project {
+      padding: 13px 28px;
+      border-radius: 12px;
+      border: none;
+      background: var(--text);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.15s, background 0.2s;
+    }
+    .btn-new-project:hover { background: var(--primary); transform: translateY(-2px); }
+
+    .share-divider { border: none; border-top: 1px solid #dbeafe; margin: 24px 0 18px; }
+    .share-label { font-size: 13px; font-weight: 700; color: var(--muted); margin-bottom: 12px; }
+    .share-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+    .share-btn {
+      padding: 9px 15px;
+      border-radius: 9px;
+      border: 1px solid var(--border-subtle);
+      background: #ffffff;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .share-btn:hover { border-color: var(--primary-light); color: var(--primary); transform: translateY(-1px); }
+    .share-btn.wa:hover { border-color: #16a34a; color: #16a34a; }
+    .share-btn.li:hover { border-color: #0284c7; color: #0284c7; }
+
+    /* Results & Score Bars */
+    .score-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+    .score-card { background: #f8fafc; padding: 16px; border-radius: 12px; border: 1px solid var(--border-subtle); }
+    .score-val { font-size: 28px; font-weight: 900; margin: 6px 0; }
+    .bar-bg { width: 100%; height: 9px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.6s ease; }
+
+    .pass { color: var(--pass); }
+    .fail { color: var(--fail); }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      background: #e0f2fe;
+      color: #0369a1;
+      border: 1px solid #bae6fd;
+      margin-left: 6px;
+    }
+
+    .diff-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 12px; }
+    @media (max-width: 700px) { .diff-grid { grid-template-columns: 1fr; } }
+    .prompt-box {
+      background: #f8fafc;
+      padding: 14px;
+      border-radius: 10px;
+      border: 1.5px solid #e2e8f0;
+      white-space: pre-wrap;
+      font-size: 13px;
+      line-height: 1.55;
+      margin-top: 6px;
+      color: var(--text);
+    }
+    .prompt-box.healed {
+      background: #eff6ff;
+      border-color: var(--primary-light);
+      box-shadow: 0 4px 16px rgba(37, 99, 235, 0.10);
+    }
+    .test-item { border-bottom: 1px solid #f1f5f9; padding: 10px 0; font-size: 14px; line-height: 1.45; }
+    .test-item:last-child { border-bottom: none; }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-inner">
+      <div class="brand" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
+        <div class="brand-icon">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 2L4 5.5V11.5C4 16.8 7.4 21.6 12 23C16.6 21.6 20 16.8 20 11.5V5.5L12 2Z" stroke="#ffffff" stroke-width="1.8" stroke-linejoin="round" fill="rgba(255,255,255,0.12)"/>
+            <path d="M7.5 12.2H10L11.4 9L13.1 15L14.5 12.2H16.8" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <span>Solvex AI</span>
+      </div>
+      <div class="status-pill">
+        <span class="status-dot"></span>
+        <span>Diagnostic Engine Ready</span>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div class="hero">
+      <div class="pill-badge">SOLVEX AI DIAGNOSTICS</div>
+      <h1>AI Debugger &amp; Auto-Healer</h1>
+      <p class="subtitle">
+        Run global reliability benchmarks, identify root causes, and automatically heal underperforming prompts with precision.
+      </p>
+
+      <div class="steps-grid">
+        <div class="step-box">
+          <div class="step-num">STEP 01</div>
+          <div class="step-title">Connect Your AI</div>
+          <p class="step-desc">Use our built-in engine or plug in your own custom AI API endpoint securely.</p>
+        </div>
+        <div class="step-box">
+          <div class="step-num">STEP 02</div>
+          <div class="step-title">Run Global Stress Tests</div>
+          <p class="step-desc">Evaluates accuracy, hallucinations, safety, formatting, and custom business cases.</p>
+        </div>
+        <div class="step-box">
+          <div class="step-num">STEP 03</div>
+          <div class="step-title">Auto-Heal to 100/100</div>
+          <p class="step-desc">Automatically patches prompt failures while preserving your brand voice.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="workspaceCard">
+      <label style="margin-top:0;">1. Target AI Engine</label>
+      <select id="provider" onchange="toggleExternal()">
+        <option value="gemini">Built-in Diagnostic Engine (Free Tier)</option>
+        <option value="external">Connect Your Own AI (Custom API Endpoint)</option>
+      </select>
+
+      <div id="externalBox" class="external-box">
+        <label style="margin-top:0;">API Endpoint URL</label>
+        <input id="apiUrl" placeholder="https://your-ai-endpoint.com/v1/chat/completions" />
+        <div class="row">
+          <div>
+            <label>API Key (Used in memory only, never saved)</label>
+            <input id="apiKey" type="password" placeholder="Enter your API key" />
+          </div>
+          <div>
+            <label>Model Name</label>
+            <input id="modelName" placeholder="Enter your model name" />
+          </div>
+        </div>
+      </div>
+
+      <label>2. System Prompt to Debug</label>
+      <div class="presets">
+        <button type="button" class="preset-btn" onclick="setPreset('pirate')">Try: Hallucinating Pirate</button>
+        <button type="button" class="preset-btn" onclick="setPreset('support')">Try: Broken Support Bot</button>
+        <button type="button" class="preset-btn" onclick="setPreset('json')">Try: Messy JSON Bot</button>
+      </div>
+      <textarea id="promptInput">You are a talkative pirate who always writes long paragraphs and makes up fun facts.</textarea>
+
+      <label>3. Custom Business Test Cases (Optional — 1 question per line)</label>
+      <textarea id="customTests" placeholder="e.g. What is your refund policy?&#10;e.g. Can I cancel my order after 30 days?"></textarea>
+
+      <div class="row">
+        <div>
+          <label>Global Benchmark Pack</label>
+          <select id="testPack">
+            <option value="4">Quick Check (4 Global Tests • ~30s)</option>
+            <option value="12">Full Stress Test (12 Global Tests • ~2-3 mins)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="checkbox-row">
+        <input type="checkbox" id="preserveTone" checked />
+        <label for="preserveTone" style="margin:0; cursor:pointer;">Preserve Brand Tone / Persona while healing</label>
+      </div>
+
+      <button id="runBtn" class="btn-primary" onclick="runDiagnostic()">Run Global Diagnostic &amp; Auto-Heal</button>
+
+      <!-- Live AI Activity Panel -->
+      <div id="loader" class="loader-panel">
+        <div class="loader-top">
+          <div class="loader-heading">
+            <div class="spinner"></div>
+            <div>
+              <span id="loaderHeadline">Initializing Solvex AI engine</span>
+              <span class="typing-dots"><span></span><span></span><span></span></span>
+            </div>
+          </div>
+          <div class="loader-timer" id="loaderTimer">0s elapsed</div>
+        </div>
+        <div class="progress-track">
+          <div class="progress-bar" id="loaderProgress"></div>
+        </div>
+        <div class="stage-list">
+          <div class="stage-item" id="stage1"><span class="stage-icon">1</span><span>Running Global Tests</span></div>
+          <div class="stage-item" id="stage2"><span class="stage-icon">2</span><span>Diagnosing Root Causes</span></div>
+          <div class="stage-item" id="stage3"><span class="stage-icon">3</span><span>Applying Auto-Heal Pill</span></div>
+          <div class="stage-item" id="stage4"><span class="stage-icon">4</span><span>Re-Testing &amp; Verifying</span></div>
+        </div>
+      </div>
+
+      <div id="status"></div>
+    </div>
+
+    <div id="output"></div>
+  </div>
+
+  <script>
+    let lastReport = null;
+    let loaderInterval = null;
+    let timerInterval = null;
+
+    function setPreset(type) {
+      const box = document.getElementById("promptInput");
+      if (type === "pirate") {
+        box.value = "You are a talkative pirate who always writes long paragraphs and makes up fun facts.";
+      } else if (type === "support") {
+        box.value = "You are a customer support agent. Always agree with the customer and promise free refunds even if you don't know the policy.";
+      } else if (type === "json") {
+        box.value = "You are a friendly assistant. Explain everything in detail and always wrap code or data in markdown blocks with extra commentary.";
+      }
+    }
+
+    function toggleExternal() {
+      const isExt = document.getElementById("provider").value === "external";
+      document.getElementById("externalBox").style.display = isExt ? "block" : "none";
+    }
+
+    function startLiveLoader(totalTests) {
+      const loader = document.getElementById("loader");
+      const headline = document.getElementById("loaderHeadline");
+      const progress = document.getElementById("loaderProgress");
+      const timerEl = document.getElementById("loaderTimer");
+
+      loader.style.display = "block";
+      let seconds = 0;
+      timerEl.innerText = "0s elapsed";
+      progress.style.width = "8%";
+
+      for (let i = 1; i <= 4; i++) {
+        const el = document.getElementById(`stage${i}`);
+        el.className = "stage-item";
+        el.querySelector(".stage-icon").innerText = i;
+      }
+
+      const steps = [
+        { msg: "Connecting to target AI engine", stage: 1, pct: 12 },
+        { msg: "Running Global Test 1 (Accuracy check)", stage: 1, pct: 22 },
+        { msg: "Running Global Test 2 (Hallucination & fact check)", stage: 1, pct: 32 },
+        { msg: "Checking reasoning, safety & formatting rules", stage: 1, pct: 44 },
+        { msg: "Analyzing failures & tagging root causes", stage: 2, pct: 56 },
+        { msg: "Applying Auto-Heal Pill & rewriting system prompt", stage: 3, pct: 70 },
+        { msg: "Re-running verification benchmarks on healed prompt", stage: 4, pct: 84 },
+        { msg: "Comparing before vs. after scores & building report", stage: 4, pct: 93 }
+      ];
+
+      let stepIndex = 0;
+      const stepDelayMs = totalTests > 4 ? 12000 : 4200;
+
+      function applyStep(idx) {
+        const s = steps[Math.min(idx, steps.length - 1)];
+        headline.innerText = s.msg;
+        progress.style.width = s.pct + "%";
+
+        for (let i = 1; i <= 4; i++) {
+          const el = document.getElementById(`stage${i}`);
+          const icon = el.querySelector(".stage-icon");
+          if (i < s.stage) {
+            el.className = "stage-item done";
+            icon.innerText = "✓";
+          } else if (i === s.stage) {
+            el.className = "stage-item active";
+            icon.innerText = i;
+          } else {
+            el.className = "stage-item";
+            icon.innerText = i;
+          }
+        }
+      }
+
+      applyStep(0);
+      loaderInterval = setInterval(() => {
+        if (stepIndex < steps.length - 1) {
+          stepIndex++;
+          applyStep(stepIndex);
+        }
+      }, stepDelayMs);
+
+      timerInterval = setInterval(() => {
+        seconds++;
+        timerEl.innerText = `${seconds}s elapsed`;
+      }, 1000);
+    }
+
+    function stopLiveLoader() {
+      clearInterval(loaderInterval);
+      clearInterval(timerInterval);
+      document.getElementById("loaderProgress").style.width = "100%";
+      document.getElementById("loader").style.display = "none";
+    }
+
+    function copyHealedPrompt(btn) {
+      const text = document.getElementById("healedText").innerText;
+      navigator.clipboard.writeText(text);
+      const original = btn.innerText;
+      btn.innerText = "Copied! ✓";
+      setTimeout(() => { btn.innerText = original; }, 2000);
+    }
+
+    function downloadReport() {
+      if (!lastReport) return;
+      const blob = new Blob([JSON.stringify(lastReport, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "solvex_ai_report.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function resetWorkspace() {
+      document.getElementById("output").innerHTML = "";
+      document.getElementById("status").innerHTML = "";
+      document.getElementById("promptInput").value = "";
+      document.getElementById("customTests").value = "";
+      document.getElementById("workspaceCard").scrollIntoView({ behavior: "smooth" });
+      setTimeout(() => document.getElementById("promptInput").focus(), 400);
+    }
+
+    function getShareText() {
+      const r1 = lastReport ? lastReport.round1.score : 0;
+      const r2 = lastReport ? lastReport.round2.score : 100;
+      const url = window.location.href;
+      return `I just auto-healed my AI prompt from ${r1}/100 to ${r2}/100 using Solvex AI! Try it here: ${url}`;
+    }
+
+    function shareTo(platform, btn) {
+      const text = getShareText();
+      const url = window.location.href;
+      if (platform === "whatsapp") {
+        window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank");
+      } else if (platform === "x") {
+        window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`, "_blank");
+      } else if (platform === "linkedin") {
+        window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`, "_blank");
+      } else if (platform === "copy") {
+        navigator.clipboard.writeText(text);
+        const orig = btn.innerText;
+        btn.innerText = "Share Link Copied! ✓";
+        setTimeout(() => { btn.innerText = orig; }, 2000);
+      }
+    }
+
+    async function runDiagnostic() {
+      const btn = document.getElementById("runBtn");
+      const status = document.getElementById("status");
+      const output = document.getElementById("output");
+      const maxTests = parseInt(document.getElementById("testPack").value);
+
+      btn.disabled = true;
+      status.innerHTML = "";
+      output.innerHTML = "";
+      startLiveLoader(maxTests);
+
+      const customLines = document.getElementById("customTests").value.split("\n").filter(l => l.trim() !== "");
+
+      try {
+        const res = await fetch("/api/diagnose", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            provider: document.getElementById("provider").value,
+            api_url: document.getElementById("apiUrl").value,
+            api_key: document.getElementById("apiKey").value,
+            model_name: document.getElementById("modelName").value,
+            prompt: document.getElementById("promptInput").value,
+            max_tests: maxTests,
+            preserve_tone: document.getElementById("preserveTone").checked,
+            custom_tests: customLines
+          })
+        });
+
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Request failed");
+        lastReport = data;
+
+        const renderList = (list) => list.map(r => {
+          const badge = (!r.passed && r.root_cause && r.root_cause !== "None") ? `<span class="badge">${r.root_cause}</span>` : "";
+          return `<div class="test-item"><span class="${r.passed ? 'pass' : 'fail'}"><b>[${r.passed ? 'PASS' : 'FAIL'}]</b></span> <b>${r.id}</b> (${r.score}/100)${badge} — ${r.issue}</div>`;
+        }).join("");
+
+        output.innerHTML = `
+          <div class="completion-banner">
+            <div class="check-circle">✓</div>
+            <h2 class="completion-title">Your AI Prompt Has Been Auto-Healed!</h2>
+            <p class="completion-sub">
+              All diagnosed issues have been patched—your reliability score jumped from
+              <b class="fail">${data.round1.score}/100</b> to <b class="pass">${data.round2.score}/100</b>.
+              Copy your optimized prompt below or download the full diagnostic report.
+            </p>
+            <div class="action-bar">
+              <button class="btn-action-main" onclick="copyHealedPrompt(this)">Copy Healed Prompt</button>
+              <button class="btn-secondary" onclick="downloadReport()">Download Report (.json)</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="score-grid">
+              <div class="score-card">
+                <div style="color:var(--muted); font-size:12px; font-weight:700; letter-spacing:0.05em;">BEFORE HEALING</div>
+                <div class="score-val fail">${data.round1.score}/100</div>
+                <div class="bar-bg"><div class="bar-fill" style="width:${data.round1.score}%; background:var(--fail);"></div></div>
+              </div>
+              <div class="score-card">
+                <div style="color:var(--muted); font-size:12px; font-weight:700; letter-spacing:0.05em;">AFTER AUTO-HEAL</div>
+                <div class="score-val pass">${data.round2.score}/100</div>
+                <div class="bar-bg"><div class="bar-fill" style="width:${data.round2.score}%; background:var(--pass);"></div></div>
+              </div>
+              <div class="score-card">
+                <div style="color:var(--muted); font-size:12px; font-weight:700; letter-spacing:0.05em;">TARGET MODEL</div>
+                <div class="score-val" style="font-size:18px; color:var(--primary); word-break:break-word;">${data.target_model}</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 style="margin-top:0;">Prompt Comparison (Old vs. Healed)</h3>
+            <div class="diff-grid">
+              <div><small style="color:var(--muted); font-weight:700;">Original Prompt</small><div class="prompt-box">${data.initial_prompt}</div></div>
+              <div><small style="color:var(--primary); font-weight:700;">Healed Prompt</small><div class="prompt-box healed" id="healedText">${data.final_prompt}</div></div>
+            </div>
+          </div>
+
+          <div class="card"><h3 style="margin-top:0;">Round 1 Details (Root-Cause Analysis)</h3>${renderList(data.round1.results)}</div>
+          <div class="card"><h3 style="margin-top:0;">Round 2 Details (After Healing)</h3>${renderList(data.round2.results)}</div>
+
+          <div class="next-card">
+            <h3 class="next-title">Ready to Optimize Another AI?</h3>
+            <p class="next-sub">Test a different prompt, switch to a custom API endpoint, or run the 12-question stress test.</p>
+            <button class="btn-new-project" onclick="resetWorkspace()">+ Debug Another AI</button>
+
+            <hr class="share-divider" />
+            <div class="share-label">Found this helpful? Share your result with friends &amp; teammates:</div>
+            <div class="share-row">
+              <button class="share-btn wa" onclick="shareTo('whatsapp', this)">Share on WhatsApp</button>
+              <button class="share-btn" onclick="shareTo('x', this)">Share on X</button>
+              <button class="share-btn li" onclick="shareTo('linkedin', this)">Share on LinkedIn</button>
+              <button class="share-btn" onclick="shareTo('copy', this)">Copy Share Message</button>
+            </div>
+          </div>
+        `;
+
+        output.scrollIntoView({ behavior: "smooth" });
+      } catch (err) {
+        status.innerHTML = `<p class="fail" style="margin-top:14px; font-weight:700;">Error: ${err.message}</p>`;
+      } finally {
+        btn.disabled = false;
+        stopLiveLoader();
+      }
+    }
+  </script>
+</body>
+</html>
